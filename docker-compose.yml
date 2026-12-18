@@ -5,7 +5,7 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: sqlite:///./data/deltat.db
-      JWT_SECRET: ${JWT_SECRET}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in .env}
       INITIAL_USER_EMAIL: ${INITIAL_USER_EMAIL}
       INITIAL_USER_PASSWORD: ${INITIAL_USER_PASSWORD}
       CORS_ORIGINS: ${FRONTEND_URL}
@@ -21,7 +21,7 @@ services:
     environment:
       API_URL: ${BACKEND_URL}
     ports:
-      - "127.0.0.1:8011:80"
+      - "127.0.0.1:8011:8080"
 
 volumes:
   deltat-data:

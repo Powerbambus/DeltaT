@@ -9,7 +9,7 @@ from app.api.auth import router as auth_router
 from app.api.entries import router as entries_router
 from app.api.contracts import router as contracts_router
 from app.api.statistics import router as statistic_router
-from app.core.security import hash_password
+from app.core.security import check_password_length, hash_password
 from app.config import settings
 
 
@@ -21,6 +21,7 @@ async def lifespan(app: FastAPI):
         existing_user = db.query(User).first()
         if existing_user is None:
             if settings.initial_user_email and settings.initial_user_password:
+                check_password_length(settings.initial_user_password)
                 new_user = User(
                     email=settings.initial_user_email,
                     password_hash=hash_password(settings.initial_user_password),
