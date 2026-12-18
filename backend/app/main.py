@@ -21,6 +21,8 @@ async def lifespan(app: FastAPI):
         existing_user = db.query(User).first()
         if existing_user is None:
             if settings.initial_user_email and settings.initial_user_password:
+                if settings.initial_user_password.startswith("change-me"):
+                    raise RuntimeError("INITIAL_USER_PASSWORD ist noch der Platzhalter, bitte ein eigenes Passwort setzen.")
                 check_password_length(settings.initial_user_password)
                 new_user = User(
                     email=settings.initial_user_email,

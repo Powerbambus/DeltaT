@@ -45,7 +45,7 @@ Fill in `.env`:
 | --- | --- |
 | `JWT_SECRET` | Signs the login tokens. At least 16 characters, e.g. from `openssl rand -hex 32`. |
 | `INITIAL_USER_EMAIL` | Email of the first (admin) user. |
-| `INITIAL_USER_PASSWORD` | Password of that user, 8 to 72 characters. |
+| `INITIAL_USER_PASSWORD` | Password of that user, 8 to 72 characters. The placeholder from `.env.example` is rejected. |
 | `FRONTEND_URL` | Address you open in the browser, without a trailing slash. |
 | `BACKEND_URL` | Address under which the browser reaches the API, without a trailing slash. |
 
@@ -77,7 +77,8 @@ pip install -e ".[dev]"
 mkdir -p data
 echo "JWT_SECRET=$(openssl rand -hex 32)" > .env
 echo "INITIAL_USER_EMAIL=you@example.com" >> .env
-echo "INITIAL_USER_PASSWORD=change-me-please" >> .env
+echo "INITIAL_USER_PASSWORD=$(openssl rand -hex 12)" >> .env
+grep INITIAL_USER_PASSWORD .env   # your login password
 uvicorn app.main:app --reload
 ```
 
