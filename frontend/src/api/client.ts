@@ -15,6 +15,13 @@ export class ApiError extends Error {
   }
 }
 
+// called when the backend rejects a token that was sent with a request
+let onUnauthorized: ((token: string) => void) | undefined
+
+export function setUnauthorizedHandler(handler: ((token: string) => void) | undefined) {
+  onUnauthorized = handler
+}
+
 interface RequestOptions {
   method?: string
   body?: BodyInit
@@ -48,6 +55,10 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
       detail = data.detail ?? detail
     } catch {
       // response body wasn't JSON, keep statusText
+    }
+    // without a token a 401 just means wrong credentials on login
+    if (response.status === 401 && options.token) {
+      onUnauthorized?.(options.token)
     }
     throw new ApiError(detail, response.status)
   }
