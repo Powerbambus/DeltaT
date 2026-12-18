@@ -24,6 +24,7 @@ async def lifespan(app: FastAPI):
                 new_user = User(
                     email=settings.initial_user_email,
                     password_hash=hash_password(settings.initial_user_password),
+                    is_admin=True,
                 )
                 db.add(new_user)
                 db.commit()
@@ -46,7 +47,7 @@ app.add_middleware(
     CORSMiddleware,
     # dev-only: allow any localhost port, since the frontend's dev server
     # port shifts depending on what else is already running locally
-    allow_origins=[settings.cors_origins],
+    allow_origins=settings.cors_origins.split(","),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

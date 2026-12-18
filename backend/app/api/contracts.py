@@ -1,3 +1,5 @@
+from datetime import date
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
@@ -8,6 +10,10 @@ from app.schemas.contract import ContractRead, ContractWrite, ContractUpdate, Co
 from app.db.session import get_db
 
 router = APIRouter()
+
+def _check_date_order(start_date: date, end_date: date | None) -> None:
+    if end_date is not None and end_date < start_date:
+        raise HTTPException(status_code=422, detail="end_date must not be before start_date")
 
 @router.get("/", response_model=list[ContractRead])
 async def get_contracts(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
@@ -28,6 +34,8 @@ async def get_contract(contract_id: int, db: Session = Depends(get_db), current_
 
 @router.post("/", response_model=ContractRead)
 async def post_contract(request: ContractWrite, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    _check_date_order(request.start_date, request.end_date)
+
     contract = Contract(
         title = request.title,
         start_date = request.start_date,
@@ -58,6 +66,12 @@ async def update_contract(contract_id: int, request: ContractUpdate, db: Session
 
     if old_contract is None:
         raise HTTPException(status_code=404, detail=f"No contract with {contract_id} found!")
+
+    if request.start_date is not None or request.end_date is not None:
+        _check_date_order(
+            request.start_date or old_contract.start_date,
+            request.end_date or old_contract.end_date,
+        )
 
     old_contract.title = request.title if request.title is not None else old_contract.title
     old_contract.start_date = request.start_date if request.start_date is not None else old_contract.start_date

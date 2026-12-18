@@ -26,7 +26,7 @@ def calculate_target(period_start: date, period_end: date, db: Session, user_id:
     def calculate_contract_hours(contract: Contract, period_start: date, period_end: date):
         overlap = calculate_overlap(contract, period_start, period_end)
 
-        hours = contract.weekly_hours / 7 * overlap
+        hours = (contract.weekly_hours or 0) / 7 * overlap
 
         return hours
 

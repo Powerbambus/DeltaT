@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
@@ -9,6 +11,10 @@ from app.schemas.time_entry import TimeEntryRead, TimeEntryWrite, TimeEntryUpdat
 from app.db.session import get_db
 
 router = APIRouter()
+
+def _check_date_order(start_date: datetime, end_date: datetime | None) -> None:
+    if end_date is not None and end_date < start_date:
+        raise HTTPException(status_code=422, detail="end_date must not be before start_date")
 
 def _get_owned_contract_id(contract_id: int | None, db: Session, current_user: User) -> int | None:
     if contract_id is None:
@@ -43,6 +49,7 @@ async def get_time_entry(entry_id: int, db: Session = Depends(get_db), current_u
 
 @router.post("/", response_model=TimeEntryRead)
 async def post_time_entry(request: TimeEntryWrite, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    _check_date_order(request.start_date, request.end_date)
     duration = int((request.end_date - request.start_date).total_seconds())
     contract_id = _get_owned_contract_id(request.contract_id, db, current_user)
 
@@ -76,6 +83,12 @@ async def update_time_entry(entry_id: int, request: TimeEntryUpdate, db: Session
 
     if old_entry is None:
         raise HTTPException(status_code=404, detail=f"No entry with {entry_id} found!")
+
+    if request.start_date is not None or request.end_date is not None:
+        _check_date_order(
+            request.start_date or old_entry.start_date,
+            request.end_date or old_entry.end_date,
+        )
 
     old_entry.start_date = request.start_date if request.start_date is not None else old_entry.start_date
     old_entry.end_date = request.end_date if request.end_date is not None else old_entry.end_date
