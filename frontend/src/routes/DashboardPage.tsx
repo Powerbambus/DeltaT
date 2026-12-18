@@ -116,8 +116,8 @@ export function DashboardPage() {
         )}
         {history && (
           <>
-            <BalanceChart history={history} granularity={granularity} />
-            <PeriodsTable periods={[...history.periods].reverse()} granularity={granularity} />
+            <BalanceChart history={history} />
+            <PeriodsTable periods={[...history.periods].reverse()} />
           </>
         )}
       </div>

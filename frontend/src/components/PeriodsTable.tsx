@@ -1,9 +1,8 @@
 import { formatBalance, formatHours, toneFor } from '../lib/balance'
-import type { BalanceGranularity, BalancePeriod } from '../api/types'
+import type { BalancePeriod } from '../api/types'
 
 interface PeriodsTableProps {
   periods: BalancePeriod[]
-  granularity: BalanceGranularity
 }
 
 function formatDate(value: string) {
@@ -33,10 +32,7 @@ function TargetMetIcon({ met }: { met: boolean }) {
   )
 }
 
-export function PeriodsTable({ periods, granularity }: PeriodsTableProps) {
-  const isApproximate = granularity === 'monthly'
-  const prefix = isApproximate ? 'ca. ' : ''
-
+export function PeriodsTable({ periods }: PeriodsTableProps) {
   return (
     <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
       <table className="min-w-full divide-y divide-gray-200 text-sm">
@@ -58,15 +54,12 @@ export function PeriodsTable({ periods, granularity }: PeriodsTableProps) {
                   {formatDate(period.period_start)} – {formatDate(period.period_end)}
                 </td>
                 <td className="px-4 py-2 text-right text-gray-600">
-                  {prefix}
                   {formatHours(period.target_hours)}
                 </td>
                 <td className="px-4 py-2 text-right text-gray-600">
-                  {prefix}
                   {formatHours(period.actual_hours)}
                 </td>
                 <td className={`px-4 py-2 text-right font-medium ${tone.text}`}>
-                  {prefix}
                   {formatBalance(period.period_balance)}
                 </td>
                 <td className="px-4 py-2">
